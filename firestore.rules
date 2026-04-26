@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Items Collection
+    match /items/{itemId} {
+      allow read: if true;
+      allow create: if isAuthenticated();
+      allow update, delete: if isOwner(resource.data.userId);
+    }
+
+    // Users Collection
+    match /users/{userId} {
+      allow read: if true;
+      allow write: if isOwner(userId);
+    }
+
+    // Messages Collection
+    match /messages/{messageId} {
+      allow read, create: if isAuthenticated() && (
+        request.auth.uid == request.resource.data.senderId || 
+        request.auth.uid == resource.data.senderId ||
+        exists(/databases/$(database)/documents/conversations/$(request.resource.data.conversationId))
+      );
+    }
+
+    // Conversations Collection
+    match /conversations/{conversationId} {
+      allow read, write: if isAuthenticated() && request.auth.uid in resource.data.participants;
+      allow create: if isAuthenticated();
+    }
+  }
+}
