@@ -1,6 +1,6 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider } from "firebase/auth";
-import { getFirestore, enableMultiTabIndexedDbPersistence, doc, getDoc, getDocFromCache, getDocFromServer, getDocs, getDocsFromCache } from "firebase/firestore";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult } from "firebase/auth";
+import { getFirestore, enableMultiTabIndexedDbPersistence, doc, getDoc, getDocFromCache, getDocFromServer, getDocs, getDocsFromCache, setDoc } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
@@ -18,6 +18,23 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const storage = getStorage(app);
 const googleProvider = new GoogleAuthProvider();
+
+/**
+ * Enhanced Google Sign In that handles popup blockers.
+ */
+export async function signInWithGoogle() {
+  try {
+    return await signInWithPopup(auth, googleProvider);
+  } catch (error: any) {
+    if (error.code === 'auth/popup-blocked') {
+      console.log("Popup blocked, falling back to redirect...");
+      await signInWithRedirect(auth, googleProvider);
+      return null;
+    }
+    throw error;
+  }
+}
+
 
 // Enable offline persistence (Multi-tab)
 if (typeof window !== "undefined") {

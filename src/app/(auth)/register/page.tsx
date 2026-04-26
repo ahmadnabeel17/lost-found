@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { createUserWithEmailAndPassword, signInWithPopup } from "firebase/auth";
+import { createUserWithEmailAndPassword } from "firebase/auth";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
-import { auth, db, googleProvider, safeGetDoc } from "@/lib/firebase";
+import { auth, db, googleProvider, safeGetDoc, signInWithGoogle } from "@/lib/firebase";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Package, ArrowLeft, User, Mail, Phone, Lock } from "lucide-react";
@@ -55,7 +55,9 @@ export default function RegisterPage() {
   const handleGoogleSignIn = async () => {
     setLoading(true);
     try {
-      const result = await signInWithPopup(auth, googleProvider);
+      const result = await signInWithGoogle();
+      if (!result) return; // Means redirect fallback was triggered
+      
       const user = result.user;
 
       // Check if profile exists

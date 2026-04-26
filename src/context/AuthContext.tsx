@@ -27,6 +27,35 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     let profileUnsubscribe: (() => void) | null = null;
 
+    // Handle redirect result if user was redirected back from Google sign in
+    const handleRedirectResult = async () => {
+      try {
+        const { getRedirectResult } = await import('firebase/auth');
+        const { doc, setDoc } = await import('firebase/firestore');
+        const result = await getRedirectResult(auth);
+        if (result?.user) {
+          const user = result.user;
+          // Check if profile exists
+          const userDocRef = doc(db, "users", user.uid);
+          const userDoc = await safeGetDoc(userDocRef);
+          if (!userDoc.exists()) {
+            await setDoc(userDocRef, {
+              uid: user.uid,
+              name: user.displayName,
+              email: user.email,
+              phone: user.phoneNumber || "",
+              role: "student",
+              createdAt: new Date(),
+            });
+          }
+        }
+      } catch (error) {
+        console.error("Error getting redirect result:", error);
+      }
+    };
+    
+    handleRedirectResult();
+
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       setUser(user);
       
