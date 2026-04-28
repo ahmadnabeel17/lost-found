@@ -46,20 +46,21 @@ export default function LoginPage() {
       // Check if profile exists
       const userDoc = await safeGetDoc(doc(db, "users", user.uid));
       if (!userDoc.exists()) {
-        setDoc(doc(db, "users", user.uid), {
+        await setDoc(doc(db, "users", user.uid), {
           uid: user.uid,
           name: user.displayName,
           email: user.email,
           phone: user.phoneNumber || "",
           role: "student",
           createdAt: new Date(),
-        }).catch((err) => console.error("Profile creation error:", err));
+        });
       }
 
       toast.success("Logged in with Google!");
       router.replace("/");
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Google sign-in failed";
+      toast.error(message);
     } finally {
       setLoading(false);
     }

@@ -4,15 +4,25 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { db, storage, auth } from "@/lib/firebase";
+import { db, storage } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 import Navbar from "@/components/Navbar";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { Camera, MapPin, Calendar, Tag, Info, CheckCircle } from "lucide-react";
+import { Camera, MapPin, Calendar, Info, CheckCircle } from "lucide-react";
 import toast from "react-hot-toast";
 
 const CATEGORIES = ["Electronics", "ID cards", "Books", "Accessories", "Others"];
+const REQUEST_TIMEOUT_MS = 15000;
+
+function withTimeout<T>(promise: Promise<T>, timeoutMs: number, message: string): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error(message)), timeoutMs)
+    ),
+  ]);
+}
 
 export default function ReportItemPage() {
   const router = useRouter();
@@ -51,8 +61,16 @@ export default function ReportItemPage() {
       let imageUrl = "";
       if (image) {
         const imageRef = ref(storage, `items/${Date.now()}_${image.name}`);
-        await uploadBytes(imageRef, image);
-        imageUrl = await getDownloadURL(imageRef);
+        await withTimeout(
+          uploadBytes(imageRef, image),
+          REQUEST_TIMEOUT_MS,
+          "Image upload is taking too long. Please check your network and try again."
+        );
+        imageUrl = await withTimeout(
+          getDownloadURL(imageRef),
+          REQUEST_TIMEOUT_MS,
+          "Unable to fetch uploaded image URL. Please try again."
+        );
       }
 
       const itemData = {
@@ -64,11 +82,16 @@ export default function ReportItemPage() {
         createdAt: serverTimestamp(),
       };
 
-      addDoc(collection(db, "items"), itemData).catch((err) => console.error("Report creation error:", err));
+      await withTimeout(
+        addDoc(collection(db, "items"), itemData),
+        REQUEST_TIMEOUT_MS,
+        "Saving report is taking too long. Please try again."
+      );
       toast.success("Item reported successfully!");
       router.push("/browse");
-    } catch (error: any) {
-      toast.error("Failed to report item: " + error.message);
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Unknown error";
+      toast.error(`Failed to report item: ${message}`);
     } finally {
       setLoading(false);
     }
@@ -173,7 +196,12 @@ export default function ReportItemPage() {
                           type="radio"
                           name="contact"
                           checked={formData.contactPreference === pref}
-                          onChange={() => setFormData({ ...formData, contactPreference: pref as any })}
+                          onChange={() =>
+                            setFormData({
+                              ...formData,
+                              contactPreference: pref as "chat" | "email" | "phone",
+                            })
+                          }
                           className="text-primary focus:ring-primary"
                         />
                         <span className="text-sm text-secondary capitalize group-hover:text-primary transition-colors">{pref}</span>

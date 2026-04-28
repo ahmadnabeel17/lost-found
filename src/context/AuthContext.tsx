@@ -39,14 +39,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           const userDocRef = doc(db, "users", user.uid);
           const userDoc = await safeGetDoc(userDocRef);
           if (!userDoc.exists()) {
-            setDoc(userDocRef, {
+            await setDoc(userDocRef, {
               uid: user.uid,
               name: user.displayName,
               email: user.email,
               phone: user.phoneNumber || "",
               role: "student",
               createdAt: new Date(),
-            }).catch((err) => console.error("Profile creation error:", err));
+            });
           }
         }
       } catch (error) {

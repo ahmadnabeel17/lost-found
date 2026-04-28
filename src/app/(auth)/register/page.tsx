@@ -33,19 +33,20 @@ export default function RegisterPage() {
       toast.loading("Setting up your profile...", { id });
 
       // Save additional profile info to Firestore
-      setDoc(doc(db, "users", user.uid), {
+      await setDoc(doc(db, "users", user.uid), {
         uid: user.uid,
         name: formData.name,
         email: formData.email,
         phone: formData.phone,
         role: formData.role,
         createdAt: serverTimestamp(),
-      }).catch((err) => console.error("Profile creation error:", err));
+      });
 
       toast.success("Account created successfully!", { id });
       router.replace("/");
-    } catch (error: any) {
-      toast.error(error.message || "Failed to create account", { id });
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Failed to create account";
+      toast.error(message, { id });
     } finally {
       setLoading(false);
     }
@@ -62,20 +63,21 @@ export default function RegisterPage() {
       // Check if profile exists
       const userDoc = await safeGetDoc(doc(db, "users", user.uid));
       if (!userDoc.exists()) {
-        setDoc(doc(db, "users", user.uid), {
+        await setDoc(doc(db, "users", user.uid), {
           uid: user.uid,
           name: user.displayName,
           email: user.email,
           phone: user.phoneNumber || "",
           role: "student",
           createdAt: new Date(),
-        }).catch((err) => console.error("Profile creation error:", err));
+        });
       }
 
       toast.success("Logged in with Google!");
       router.replace("/");
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Google sign-in failed";
+      toast.error(message);
     } finally {
       setLoading(false);
     }
