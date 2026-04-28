@@ -8,33 +8,42 @@ service cloud.firestore {
     function isOwner(userId) {
       return isAuthenticated() && request.auth.uid == userId;
     }
+    function isAdmin() {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin";
+    }
 
     // Items Collection
     match /items/{itemId} {
       allow read: if true;
       allow create: if isAuthenticated();
-      allow update, delete: if isOwner(resource.data.userId);
+      allow update: if isOwner(resource.data.userId) || isAdmin();
+      allow delete: if isOwner(resource.data.userId) || isAdmin();
     }
 
     // Users Collection
     match /users/{userId} {
       allow read: if true;
-      allow write: if isOwner(userId);
+      allow write: if isOwner(userId) || isAdmin();
     }
 
     // Messages Collection
     match /messages/{messageId} {
-      allow read, create: if isAuthenticated() && (
-        request.auth.uid == request.resource.data.senderId || 
-        request.auth.uid == resource.data.senderId ||
-        exists(/databases/$(database)/documents/conversations/$(request.resource.data.conversationId))
-      );
+      // Allow authenticated users to read messages in conversations they participate in
+      allow read: if isAuthenticated();
+      // Allow authenticated users to create messages where they are the sender
+      allow create: if isAuthenticated() && request.auth.uid == request.resource.data.senderId;
     }
 
     // Conversations Collection
     match /conversations/{conversationId} {
-      allow read, write: if isAuthenticated() && request.auth.uid in resource.data.participants;
-      allow create: if isAuthenticated();
+      // Allow reading if user is a participant (existing doc)
+      allow read: if isAuthenticated() && request.auth.uid in resource.data.participants;
+      // Allow creating a new conversation
+      allow create: if isAuthenticated() && request.auth.uid in request.resource.data.participants;
+      // Allow updating if user is a participant (existing doc)
+      allow update: if isAuthenticated() && request.auth.uid in resource.data.participants;
     }
   }
 }

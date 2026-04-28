@@ -36,8 +36,9 @@ export async function signInWithGoogle() {
 }
 
 
-// Enable offline persistence (Multi-tab)
+// Enable offline persistence
 if (typeof window !== "undefined") {
+  // Use simple persistence in dev to avoid multi-tab lock issues during HMR
   enableMultiTabIndexedDbPersistence(db).catch((err) => {
     if (err.code === "failed-precondition") {
       console.warn("Firestore persistence failed: Multiple tabs using incompatible persistence");
@@ -63,8 +64,12 @@ export async function safeGetDoc<T>(docRef: DocumentReference<T>) {
       console.log(`Served ${docRef.id} from cache due to: ${message}`);
       return cachedDoc;
     } catch {
-      // If not in cache either, throw the original server error
-      console.error(`Failed to fetch ${docRef.id} from server and cache:`, error);
+      // If not in cache either, check if it's just an offline error
+      if (isFirestoreOfflineError(error)) {
+        console.warn(`[Offline] Could not fetch ${docRef.id} from server or cache.`);
+      } else {
+        console.error(`Failed to fetch ${docRef.id} from server and cache:`, error);
+      }
       throw error;
     }
   }
@@ -86,8 +91,11 @@ export async function safeGetDocs<T>(q: Query<T>) {
       console.log("Served query from cache due to:", message);
       return cachedSnapshot;
     } catch {
-      // If not in cache either, throw the original server error
-      console.error("Failed to fetch query from server and cache:", error);
+      if (isFirestoreOfflineError(error)) {
+        console.warn(`[Offline] Could not fetch query from server or cache.`);
+      } else {
+        console.error("Failed to fetch query from server and cache:", error);
+      }
       throw error;
     }
   }

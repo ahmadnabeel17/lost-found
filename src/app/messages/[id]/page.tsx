@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
 import { useParams, useSearchParams, useRouter } from "next/navigation";
 import { collection, query, where, onSnapshot, orderBy, addDoc, serverTimestamp, setDoc, doc } from "firebase/firestore";
 import { db, safeGetDoc } from "@/lib/firebase";
@@ -13,7 +13,7 @@ import { UserProfile, ItemReport, Message } from "@/types";
 
 import toast from "react-hot-toast";
 
-export default function ChatPage() {
+function ChatPageInner() {
   const { id: otherUserId } = useParams();
   const searchParams = useSearchParams();
   const itemId = searchParams.get("itemId");
@@ -33,13 +33,13 @@ export default function ChatPage() {
 
     // Fetch other user profile
     safeGetDoc(doc(db, "users", otherUserId as string)).then(d => {
-      if (d.exists()) setOtherUser(d.data() as any);
+      if (d.exists()) setOtherUser(d.data() as UserProfile);
     }).catch(e => console.warn("Error fetching user (offline?):", e));
 
     // Fetch item details
     if (itemId) {
       safeGetDoc(doc(db, "items", itemId)).then(d => {
-        if (d.exists()) setItem({ id: d.id, ...d.data() as any } as ItemReport);
+        if (d.exists()) setItem({ id: d.id, ...d.data() as ItemReport });
       }).catch(e => console.warn("Error fetching item (offline?):", e));
     }
 
@@ -51,7 +51,7 @@ export default function ChatPage() {
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const msgs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() as any } as Message));
+      const msgs = snapshot.docs.map(d => ({ id: d.id, ...d.data() as Message }));
       setMessages(msgs);
       setTimeout(() => scrollRef.current?.scrollIntoView({ behavior: "smooth" }), 100);
     });
@@ -156,5 +156,13 @@ export default function ChatPage() {
         </form>
       </div>
     </div>
+  );
+}
+
+export default function ChatPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center text-secondary">Loading chat...</div>}>
+      <ChatPageInner />
+    </Suspense>
   );
 }

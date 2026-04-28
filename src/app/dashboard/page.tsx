@@ -203,7 +203,7 @@ export default function DashboardPage() {
                           <div>
                             <p className="font-bold text-primary line-clamp-1">{item.title}</p>
                             <p className="text-xs text-secondary flex items-center gap-1">
-                              <span className={item.type === "lost" ? "text-orange-500" : "text-green-500"}>{item.type.toUpperCase()}</span>
+                              <span className={item.type === "lost" ? "text-orange-500" : "text-green-500"}>{(item.type ?? "unknown").toUpperCase()}</span>
                               • {item.location}
                             </p>
                           </div>

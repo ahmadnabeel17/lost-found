@@ -146,7 +146,7 @@ export default function ItemDetailPage() {
                 </div>
                 <div className="flex items-center gap-2 text-secondary">
                   <Calendar className="w-5 h-5 text-primary" />
-                  <span className="font-medium">{new Date(item.date).toLocaleDateString()}</span>
+                  <span className="font-medium">{item.date ? new Date(item.date).toLocaleDateString() : "N/A"}</span>
                 </div>
               </div>
             </div>

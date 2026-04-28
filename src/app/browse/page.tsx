@@ -35,8 +35,10 @@ export default function BrowseItemsPage() {
   }, []);
 
   const filteredItems = items.filter((item) => {
-    const matchesSearch = item.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                         item.description.toLowerCase().includes(searchTerm.toLowerCase());
+    const title = (item.title ?? "").toLowerCase();
+    const description = (item.description ?? "").toLowerCase();
+    const matchesSearch = title.includes(searchTerm.toLowerCase()) ||
+                         description.includes(searchTerm.toLowerCase());
     const matchesCategory = selectedCategory === "All" || item.category === selectedCategory;
     const matchesType = selectedType === "all" || item.type === selectedType;
     return matchesSearch && matchesCategory && matchesType;
@@ -165,7 +167,7 @@ export default function BrowseItemsPage() {
                       </div>
                       <div className="flex items-center gap-2 text-sm text-secondary">
                         <Calendar className="w-4 h-4 text-primary/50" />
-                        <span>{new Date(item.date).toLocaleDateString()}</span>
+                        <span>{item.date ? new Date(item.date).toLocaleDateString() : "N/A"}</span>
                       </div>
                     </div>
                     

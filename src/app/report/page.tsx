@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
@@ -26,10 +26,18 @@ function withTimeout<T>(promise: Promise<T>, timeoutMs: number, message: string)
 
 export default function ReportItemPage() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [loading, setLoading] = useState(false);
   const [image, setImage] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+
+  // Redirect to login if not authenticated
+  useEffect(() => {
+    if (!authLoading && !user) {
+      toast.error("Please log in to report an item.");
+      router.replace("/login");
+    }
+  }, [authLoading, user, router]);
   
   const [formData, setFormData] = useState({
     title: "",
@@ -96,6 +104,8 @@ export default function ReportItemPage() {
       setLoading(false);
     }
   };
+
+  if (authLoading || !user) return null;
 
   return (
     <div className="min-h-screen bg-background">
