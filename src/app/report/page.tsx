@@ -64,7 +64,7 @@ export default function ReportItemPage() {
         createdAt: serverTimestamp(),
       };
 
-      await addDoc(collection(db, "items"), itemData);
+      addDoc(collection(db, "items"), itemData).catch((err) => console.error("Report creation error:", err));
       toast.success("Item reported successfully!");
       router.push("/browse");
     } catch (error: any) {

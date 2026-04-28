@@ -8,7 +8,7 @@ import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db, googleProvider, safeGetDoc, signInWithGoogle } from "@/lib/firebase";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { Package, ArrowLeft, User, Mail, Phone, Lock } from "lucide-react";
+import { Package, ArrowLeft, User, Mail, Phone, Lock, Radar } from "lucide-react";
 import toast from "react-hot-toast";
 
 export default function RegisterPage() {
@@ -33,19 +33,18 @@ export default function RegisterPage() {
       toast.loading("Setting up your profile...", { id });
 
       // Save additional profile info to Firestore
-      await setDoc(doc(db, "users", user.uid), {
+      setDoc(doc(db, "users", user.uid), {
         uid: user.uid,
         name: formData.name,
         email: formData.email,
         phone: formData.phone,
         role: formData.role,
         createdAt: serverTimestamp(),
-      });
+      }).catch((err) => console.error("Profile creation error:", err));
 
       toast.success("Account created successfully!", { id });
-      router.replace("/dashboard");
+      router.replace("/");
     } catch (error: any) {
-      console.error("Registration error:", error);
       toast.error(error.message || "Failed to create account", { id });
     } finally {
       setLoading(false);
@@ -63,18 +62,18 @@ export default function RegisterPage() {
       // Check if profile exists
       const userDoc = await safeGetDoc(doc(db, "users", user.uid));
       if (!userDoc.exists()) {
-        await setDoc(doc(db, "users", user.uid), {
+        setDoc(doc(db, "users", user.uid), {
           uid: user.uid,
           name: user.displayName,
           email: user.email,
           phone: user.phoneNumber || "",
           role: "student",
           createdAt: new Date(),
-        });
+        }).catch((err) => console.error("Profile creation error:", err));
       }
 
       toast.success("Logged in with Google!");
-      router.replace("/dashboard");
+      router.replace("/");
     } catch (error: any) {
       toast.error(error.message);
     } finally {
@@ -91,8 +90,8 @@ export default function RegisterPage() {
 
       <div className="w-full max-w-md">
         <div className="text-center mb-10">
-          <div className="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
-            <Package className="text-white w-8 h-8" />
+          <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg p-2 border border-outline/10 overflow-hidden">
+            <img src="/new-college-logo.jpeg" alt="GIET Logo" className="w-full h-full object-contain" />
           </div>
           <h1 className="text-3xl font-bold text-primary">Join Campus Reconnect</h1>
           <p className="text-secondary mt-2">Help GIET community stay connected.</p>

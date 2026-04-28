@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { auth } from "@/lib/firebase";
 import { signOut } from "firebase/auth";
-import { LogOut, User, Package, PlusCircle, MessageSquare } from "lucide-react";
+import { LogOut, User, Package, PlusCircle, MessageSquare, Radar } from "lucide-react";
+import { motion } from "framer-motion";
 
 export default function Navbar() {
   const authState = useAuth();
@@ -17,12 +18,18 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="sticky top-0 z-50 glass border-b border-outline/10 px-6 py-4 flex items-center justify-between">
-      <Link href="/" className="flex items-center gap-2">
-        <div className="w-8 h-8 bg-primary rounded-md flex items-center justify-center">
-          <Package className="text-white w-5 h-5" />
-        </div>
-        <span className="font-bold text-primary text-xl tracking-tight">Campus Reconnect</span>
+    <motion.nav 
+      initial={{ y: -100 }}
+      animate={{ y: 0 }}
+      transition={{ type: "spring", stiffness: 300, damping: 30 }}
+      className="sticky top-0 z-50 glass border-b border-outline/10 px-6 py-4 flex items-center justify-between"
+    >
+      <Link href="/" className="flex items-center gap-3 group">
+        <motion.img 
+          whileHover={{ rotate: -10, scale: 1.1 }}
+          src="/new-college-logo.jpeg" alt="GIET Logo" className="w-10 h-10 object-contain rounded-full bg-white transition-transform shadow-md" 
+        />
+        <span className="font-bold text-primary text-xl tracking-tight group-hover:text-primary/80 transition-colors">Campus Reconnect</span>
       </Link>
 
       <div className="hidden md:flex items-center gap-8 text-secondary font-medium">
@@ -76,6 +83,6 @@ export default function Navbar() {
           </div>
         )}
       </div>
-    </nav>
+    </motion.nav>
   );
 }

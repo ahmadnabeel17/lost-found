@@ -141,7 +141,7 @@ export default function DashboardPage() {
 
           <div className="glass p-8 rounded-3xl border border-primary/5 shadow-sm">
             <div className="flex justify-between items-start mb-4">
-              <div className="p-3 bg-blue-100 rounded-2xl text-blue-600">
+              <div className="p-3 bg-red-100 rounded-2xl text-red-600">
                 <MessageSquare className="w-6 h-6" />
               </div>
               <span className="text-xs font-bold text-secondary uppercase tracking-widest">Activity</span>
@@ -212,7 +212,7 @@ export default function DashboardPage() {
                       <td className="px-8 py-6 text-sm text-secondary">{item.category}</td>
                       <td className="px-8 py-6">
                         <span className={`px-3 py-1 rounded-full text-xs font-bold ${
-                          item.returned ? "bg-green-100 text-green-700" : "bg-blue-100 text-blue-700"
+                          item.returned ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
                         }`}>
                           {item.returned ? "Returned" : "Active"}
                         </span>

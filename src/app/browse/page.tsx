@@ -108,6 +108,15 @@ export default function BrowseItemsPage() {
         ) : filteredItems.length > 0 ? (
           <motion.div 
             layout
+            variants={{
+              hidden: { opacity: 0 },
+              show: {
+                opacity: 1,
+                transition: { staggerChildren: 0.1 }
+              }
+            }}
+            initial="hidden"
+            animate="show"
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"
           >
             <AnimatePresence>
@@ -115,8 +124,11 @@ export default function BrowseItemsPage() {
                 <motion.div
                   key={item.id}
                   layout
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
+                  variants={{
+                    hidden: { opacity: 0, y: 20 },
+                    show: { opacity: 1, y: 0 }
+                  }}
+                  whileHover={{ y: -5 }}
                   exit={{ opacity: 0, scale: 0.9 }}
                   className="group bg-white rounded-3xl overflow-hidden border border-outline/10 hover:border-primary/30 hover:shadow-2xl transition-all flex flex-col h-full relative"
                 >

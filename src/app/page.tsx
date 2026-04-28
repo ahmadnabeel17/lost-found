@@ -2,9 +2,50 @@
 
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
-import { Package, Search, CheckCircle, ArrowRight, Shield, Clock, PlusCircle } from "lucide-react";
-import { motion } from "framer-motion";
+import { Package, Search, CheckCircle, ArrowRight, Shield, Clock, PlusCircle, Radar } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/context/AuthContext";
+import { useState, useEffect } from "react";
+
+function LiveActivity() {
+  const [activities, setActivities] = useState([
+    { id: 1, type: "found", item: "Blue Dell Laptop", location: "C-Block", time: "2m ago" },
+    { id: 2, type: "lost", item: "iPhone 13 Case", location: "Cafeteria", time: "5m ago" },
+    { id: 3, type: "found", item: "Student ID", location: "Library", time: "12m ago" },
+  ]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setActivities(prev => {
+        const last = prev[prev.length - 1];
+        return [{ ...last, id: Date.now() }, ...prev.slice(0, 2)];
+      });
+    }, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div className="flex flex-col gap-3">
+      <AnimatePresence mode="popLayout">
+        {activities.map((activity) => (
+          <motion.div
+            key={activity.id}
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            className="glass px-4 py-3 rounded-xl border border-primary/10 flex items-center gap-3 shadow-sm"
+          >
+            <div className={`w-2 h-2 rounded-full animate-pulse ${activity.type === 'found' ? 'bg-green-500 shadow-[0_0_8px_#22c55e]' : 'bg-orange-500 shadow-[0_0_8px_#f97316]'}`}></div>
+            <div className="flex-grow">
+              <p className="text-xs font-bold text-primary truncate">{activity.item}</p>
+              <p className="text-[10px] text-secondary">{activity.location} • {activity.time}</p>
+            </div>
+          </motion.div>
+        ))}
+      </AnimatePresence>
+    </div>
+  );
+}
 
 export default function LandingPage() {
   const authState = useAuth();
@@ -73,21 +114,25 @@ export default function LandingPage() {
                 <div className="absolute -top-20 -right-20 w-64 h-64 bg-primary/5 rounded-full blur-[100px] animate-pulse"></div>
                 <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-primary/10 rounded-full blur-[100px] animate-pulse delay-700"></div>
                 
-                <div className="relative glass rounded-[40px] border border-primary/10 shadow-[0_32px_64px_-16px_rgba(0,30,64,0.2)] overflow-hidden aspect-video flex items-center justify-center bg-black/5 backdrop-blur-md">
+                <div className="relative glass rounded-[40px] border border-primary/10 shadow-[0_32px_64px_-16px_rgba(0,30,64,0.2)] overflow-hidden aspect-video flex items-center justify-center bg-black/5 backdrop-blur-md premium-glow">
                   <video 
+                    src="/video/hero-animation.webm" 
                     autoPlay 
                     loop 
                     muted 
-                    playsInline 
-                    className="w-full h-full object-cover scale-105 group-hover:scale-100 transition-transform duration-1000"
-                  >
-                    <source src="/video/hero-animation.webm" type="video/webm" />
-                  </video>
+                    playsInline
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000"
+                  />
                   
                   {/* Premium Badge Overlay */}
                   <div className="absolute top-6 left-6 glass px-6 py-3 rounded-2xl border border-white/20 shadow-xl flex items-center gap-3 backdrop-blur-xl animate-bounce-slow">
                     <div className="w-3 h-3 bg-green-500 rounded-full shadow-[0_0_12px_#22c55e] animate-pulse"></div>
                     <span className="text-xs font-black text-primary uppercase tracking-[0.2em]">Live Match Engine</span>
+                  </div>
+
+                  {/* Live Activity Side Panel */}
+                  <div className="absolute bottom-6 right-6 w-56 hidden md:block">
+                    <LiveActivity />
                   </div>
                 </div>
               </div>
@@ -112,13 +157,20 @@ export default function LandingPage() {
                 { icon: Shield, title: "3. Verify", desc: "Submit security questions or proof of ownership to ensure the item goes to the right hands." },
                 { icon: CheckCircle, title: "4. Recover", desc: "Arrange a safe pickup at the central Security Hub or department office." }
               ].map((step, i) => (
-                <div key={i} className="flex flex-col items-center text-center group">
-                  <div className="w-16 h-16 bg-background border border-primary/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-primary group-hover:text-white transition-all shadow-sm">
-                    <step.icon className="w-8 h-8 text-primary group-hover:text-white" />
+                <motion.div 
+                  key={i} 
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.1 }}
+                  className="flex flex-col items-center text-center group"
+                >
+                  <div className="w-20 h-20 bg-background border border-primary/10 rounded-[30px] flex items-center justify-center mb-6 group-hover:bg-primary group-hover:text-white transition-all duration-500 shadow-sm group-hover:shadow-2xl group-hover:shadow-primary/30 group-hover:-translate-y-2">
+                    <step.icon className="w-10 h-10 text-primary group-hover:text-white transition-colors" />
                   </div>
-                  <h3 className="font-bold text-primary mb-2">{step.title}</h3>
-                  <p className="text-sm text-secondary leading-relaxed">{step.desc}</p>
-                </div>
+                  <h3 className="font-bold text-primary text-lg mb-3 tracking-tight">{step.title}</h3>
+                  <p className="text-sm text-secondary leading-relaxed px-4 opacity-80 group-hover:opacity-100 transition-opacity">{step.desc}</p>
+                </motion.div>
               ))}
             </div>
           </div>
@@ -146,10 +198,8 @@ export default function LandingPage() {
       <footer className="bg-primary text-white py-12 px-6">
         <div className="max-w-6xl mx-auto grid md:grid-cols-4 gap-12">
           <div className="col-span-2">
-            <div className="flex items-center gap-2 mb-6">
-              <div className="w-8 h-8 bg-white rounded-md flex items-center justify-center">
-                <Package className="text-primary w-5 h-5" />
-              </div>
+            <div className="flex items-center gap-3 mb-6">
+              <img src="/new-college-logo.jpeg" alt="GIET Logo" className="w-10 h-10 object-contain bg-white rounded-full shadow-md" />
               <span className="font-bold text-xl tracking-tight">Campus Reconnect</span>
             </div>
             <p className="text-white/70 max-w-sm mb-6">
