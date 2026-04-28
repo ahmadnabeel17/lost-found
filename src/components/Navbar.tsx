@@ -7,8 +7,10 @@ import { signOut } from "firebase/auth";
 import { LogOut, User, PlusCircle, MessageSquare, Menu, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function Navbar() {
+  const router = useRouter();
   const authState = useAuth();
   const user = authState?.user;
   const profile = authState?.profile;
@@ -18,6 +20,7 @@ export default function Navbar() {
   const handleLogout = async () => {
     await signOut(auth);
     setIsMobileMenuOpen(false);
+    router.replace("/");
   };
 
   return (

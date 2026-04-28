@@ -1,0 +1,1 @@
+{"sessionId":"bc915d","runId":"pre-fix","hypothesisId":"H3","location":"src/app/(auth)/login/page.tsx:40","message":"login failed","data":{"message":"Firebase: Error (auth/invalid-credential).","isOnline":true},"timestamp":1777394492233}

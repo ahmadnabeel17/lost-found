@@ -4,11 +4,10 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { signInWithEmailAndPassword } from "firebase/auth";
-import { auth, googleProvider, db, safeGetDoc, signInWithGoogle } from "@/lib/firebase";
-import { doc, setDoc } from "firebase/firestore";
+import { auth, ensureUserProfile, signInWithGoogle } from "@/lib/firebase";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { Package, ArrowLeft, Mail, Lock, Radar } from "lucide-react";
+import { ArrowLeft, Mail, Lock } from "lucide-react";
 import toast from "react-hot-toast";
 
 export default function LoginPage() {
@@ -25,11 +24,19 @@ export default function LoginPage() {
     const id = toast.loading("Logging you in...");
     
     try {
-      await signInWithEmailAndPassword(auth, formData.email, formData.password);
+      const credential = await signInWithEmailAndPassword(auth, formData.email, formData.password);
+      void ensureUserProfile({
+        uid: credential.user.uid,
+        name: credential.user.displayName,
+        email: credential.user.email,
+        phone: credential.user.phoneNumber,
+        role: "student",
+      });
       toast.success("Welcome back!", { id });
-      router.replace("/");
-    } catch (error: any) {
-      toast.error(error.message, { id });
+      router.replace("/dashboard");
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Login failed";
+      toast.error(message, { id });
     } finally {
       setLoading(false);
     }
@@ -43,21 +50,16 @@ export default function LoginPage() {
       
       const user = result.user;
 
-      // Check if profile exists
-      const userDoc = await safeGetDoc(doc(db, "users", user.uid));
-      if (!userDoc.exists()) {
-        await setDoc(doc(db, "users", user.uid), {
-          uid: user.uid,
-          name: user.displayName,
-          email: user.email,
-          phone: user.phoneNumber || "",
-          role: "student",
-          createdAt: new Date(),
-        });
-      }
+      void ensureUserProfile({
+        uid: user.uid,
+        name: user.displayName,
+        email: user.email,
+        phone: user.phoneNumber,
+        role: "student",
+      });
 
       toast.success("Logged in with Google!");
-      router.replace("/");
+      router.replace("/dashboard");
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : "Google sign-in failed";
       toast.error(message);

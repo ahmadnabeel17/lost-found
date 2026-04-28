@@ -4,11 +4,10 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createUserWithEmailAndPassword } from "firebase/auth";
-import { doc, setDoc, serverTimestamp } from "firebase/firestore";
-import { auth, db, googleProvider, safeGetDoc, signInWithGoogle } from "@/lib/firebase";
+import { auth, ensureUserProfile, signInWithGoogle } from "@/lib/firebase";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { Package, ArrowLeft, User, Mail, Phone, Lock, Radar } from "lucide-react";
+import { ArrowLeft, User, Mail, Phone, Lock } from "lucide-react";
 import toast from "react-hot-toast";
 
 export default function RegisterPage() {
@@ -32,18 +31,16 @@ export default function RegisterPage() {
       const user = userCredential.user;
       toast.loading("Setting up your profile...", { id });
 
-      // Save additional profile info to Firestore
-      await setDoc(doc(db, "users", user.uid), {
+      void ensureUserProfile({
         uid: user.uid,
         name: formData.name,
         email: formData.email,
         phone: formData.phone,
         role: formData.role,
-        createdAt: serverTimestamp(),
       });
 
       toast.success("Account created successfully!", { id });
-      router.replace("/");
+      router.replace("/dashboard");
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : "Failed to create account";
       toast.error(message, { id });
@@ -60,21 +57,16 @@ export default function RegisterPage() {
       
       const user = result.user;
 
-      // Check if profile exists
-      const userDoc = await safeGetDoc(doc(db, "users", user.uid));
-      if (!userDoc.exists()) {
-        await setDoc(doc(db, "users", user.uid), {
-          uid: user.uid,
-          name: user.displayName,
-          email: user.email,
-          phone: user.phoneNumber || "",
-          role: "student",
-          createdAt: new Date(),
-        });
-      }
+      void ensureUserProfile({
+        uid: user.uid,
+        name: user.displayName,
+        email: user.email,
+        phone: user.phoneNumber,
+        role: "student",
+      });
 
       toast.success("Logged in with Google!");
-      router.replace("/");
+      router.replace("/dashboard");
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : "Google sign-in failed";
       toast.error(message);
@@ -199,7 +191,7 @@ export default function RegisterPage() {
               />
               <path
                 fill="#EA4335"
-                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
               />
             </svg>
             Join with Google

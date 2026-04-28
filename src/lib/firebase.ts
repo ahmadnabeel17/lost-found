@@ -1,6 +1,6 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult } from "firebase/auth";
-import { getFirestore, enableMultiTabIndexedDbPersistence, doc, getDoc, getDocFromCache, getDocFromServer, getDocs, getDocsFromCache, setDoc } from "firebase/firestore";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect } from "firebase/auth";
+import { getFirestore, enableMultiTabIndexedDbPersistence, doc, getDoc, getDocFromCache, getDocs, getDocsFromCache, setDoc, type DocumentReference, type Query } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
@@ -25,8 +25,8 @@ const googleProvider = new GoogleAuthProvider();
 export async function signInWithGoogle() {
   try {
     return await signInWithPopup(auth, googleProvider);
-  } catch (error: any) {
-    if (error.code === 'auth/popup-blocked') {
+  } catch (error: unknown) {
+    if (typeof error === "object" && error !== null && "code" in error && error.code === "auth/popup-blocked") {
       console.log("Popup blocked, falling back to redirect...");
       await signInWithRedirect(auth, googleProvider);
       return null;
@@ -51,17 +51,18 @@ if (typeof window !== "undefined") {
  * Robust document fetcher that handles offline states.
  * Tries to get from server first, then falls back to cache.
  */
-export async function safeGetDoc(docRef: any) {
+export async function safeGetDoc<T>(docRef: DocumentReference<T>) {
   try {
     // Try server first
     return await getDoc(docRef);
-  } catch (error: any) {
+  } catch (error: unknown) {
     // If it fails (connection lost, timeout, etc), try cache
     try {
       const cachedDoc = await getDocFromCache(docRef);
-      console.log(`Served ${docRef.id} from cache due to: ${error.message}`);
+      const message = error instanceof Error ? error.message : "Unknown error";
+      console.log(`Served ${docRef.id} from cache due to: ${message}`);
       return cachedDoc;
-    } catch (cacheError) {
+    } catch {
       // If not in cache either, throw the original server error
       console.error(`Failed to fetch ${docRef.id} from server and cache:`, error);
       throw error;
@@ -73,21 +74,76 @@ export async function safeGetDoc(docRef: any) {
  * Robust query fetcher that handles offline states.
  * Tries to get from server first, then falls back to cache.
  */
-export async function safeGetDocs(q: any) {
+export async function safeGetDocs<T>(q: Query<T>) {
   try {
     // Try server first
     return await getDocs(q);
-  } catch (error: any) {
+  } catch (error: unknown) {
     // If it fails (connection lost, timeout, etc), try cache
     try {
       const cachedSnapshot = await getDocsFromCache(q);
-      console.log("Served query from cache due to:", error.message);
+      const message = error instanceof Error ? error.message : "Unknown error";
+      console.log("Served query from cache due to:", message);
       return cachedSnapshot;
-    } catch (cacheError) {
+    } catch {
       // If not in cache either, throw the original server error
       console.error("Failed to fetch query from server and cache:", error);
       throw error;
     }
+  }
+}
+
+type EnsureProfileInput = {
+  uid: string;
+  name?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  role?: "student" | "admin";
+};
+
+function isFirestoreOfflineError(error: unknown) {
+  if (!error || typeof error !== "object") return false;
+  const maybeCode = "code" in error ? String(error.code) : "";
+  const maybeMessage = "message" in error ? String(error.message).toLowerCase() : "";
+  return maybeCode === "unavailable" || maybeMessage.includes("client is offline");
+}
+
+export async function withTimeout<T>(promise: Promise<T>, timeoutMs = 8000): Promise<T> {
+  return await Promise.race([
+    promise,
+    new Promise<T>((_, reject) => {
+      setTimeout(() => {
+        reject(new Error("Request timed out. Please check your connection and try again."));
+      }, timeoutMs);
+    }),
+  ]);
+}
+
+export async function ensureUserProfile(input: EnsureProfileInput) {
+  try {
+    const userDocRef = doc(db, "users", input.uid);
+    const existing = await safeGetDoc(userDocRef);
+
+    if (existing.exists()) return;
+
+    await setDoc(
+      userDocRef,
+      {
+        uid: input.uid,
+        name: input.name || "User",
+        email: input.email || "",
+        phone: input.phone || "",
+        role: input.role || "student",
+        createdAt: new Date(),
+      },
+      { merge: true }
+    );
+  } catch (error: unknown) {
+    if (isFirestoreOfflineError(error)) {
+      // Offline mode is expected sometimes; profile can be synced once reconnected.
+      return;
+    }
+    throw error;
   }
 }
 
