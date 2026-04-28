@@ -1,6 +1,6 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect } from "firebase/auth";
-import { getFirestore, enableMultiTabIndexedDbPersistence, doc, getDoc, getDocFromCache, getDocs, getDocsFromCache, setDoc, type DocumentReference, type Query } from "firebase/firestore";
+import { getFirestore, enableIndexedDbPersistence, doc, getDoc, getDocFromCache, getDocs, getDocsFromCache, setDoc, type DocumentReference, type Query } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
@@ -39,7 +39,7 @@ export async function signInWithGoogle() {
 // Enable offline persistence
 if (typeof window !== "undefined") {
   // Use simple persistence in dev to avoid multi-tab lock issues during HMR
-  enableMultiTabIndexedDbPersistence(db).catch((err) => {
+  enableIndexedDbPersistence(db).catch((err) => {
     if (err.code === "failed-precondition") {
       console.warn("Firestore persistence failed: Multiple tabs using incompatible persistence");
     } else if (err.code === "unimplemented") {
