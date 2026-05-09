@@ -1,36 +1,190 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Lost & Found Management System
 
-## Getting Started
+## 📌 Overview
+Lost & Found is a web-based application designed to help users report, search, and recover lost items efficiently. The platform allows users to post details of lost or found items, making it easier to connect rightful owners with recovered belongings.
 
-First, run the development server:
+This project was developed to simplify the traditional lost-and-found process through a modern, user-friendly digital solution.
+
+---
+
+## 🚀 Features
+
+- 🔐 User Authentication (Login / Signup)
+- 📦 Report Lost Items
+- 📍 Report Found Items
+- 🔎 Search and Filter Items
+- 🖼 Upload Item Images
+- 📱 Responsive User Interface
+- ☁ Firebase Integration
+- ⚡ Real-Time Database Updates
+- 👤 User Dashboard
+- 📄 Detailed Item Information
+
+---
+
+## 🛠 Technologies Used
+
+### Frontend
+- HTML
+- CSS
+- JavaScript
+- React.js
+
+### Backend / Database
+- Firebase Authentication
+- Firebase Firestore
+- Firebase Storage
+
+### Other Tools
+- Git & GitHub
+- VS Code
+
+---
+
+## 📂 Project Structure
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+lost-found/
+│
+├── public/
+├── src/
+│   ├── components/
+│   ├── pages/
+│   ├── firebase/
+│   ├── assets/
+│   └── App.js
+│
+├── package.json
+├── README.md
+└── ...
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## ⚙ Installation & Setup
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 1️⃣ Clone the Repository
 
-## Learn More
+```bash
+git clone https://github.com/ahmadnabeel17/lost-found.git
+```
 
-To learn more about Next.js, take a look at the following resources:
+### 2️⃣ Navigate to Project Folder
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+cd lost-found
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 3️⃣ Install Dependencies
 
-## Deploy on Vercel
+```bash
+npm install
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 4️⃣ Start Development Server
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm start
+```
+
+The application will run on:
+
+```bash
+http://localhost:3000
+```
+
+---
+
+## 🔥 Firebase Configuration
+
+Create a Firebase project and add your Firebase configuration inside:
+
+```bash
+src/firebase/config.js
+```
+
+Example:
+
+```javascript
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_DOMAIN",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_BUCKET",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+```
+
+---
+
+## 📸 Screenshots
+
+Add project screenshots here for better presentation.
+
+Example:
+- Home Page
+- Login Page
+- Lost Items Page
+- Found Items Page
+- Dashboard
+
+---
+
+## 🎯 Future Enhancements
+
+- 📧 Email Notifications
+- 🤖 AI-based Item Matching
+- 📍 Location Tracking
+- 💬 In-App Chat System
+- 🌙 Dark Mode
+- 📊 Admin Analytics Dashboard
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome!
+
+1. Fork the repository
+2. Create a new branch
+
+```bash
+git checkout -b feature-name
+```
+
+3. Commit your changes
+
+```bash
+git commit -m "Add new feature"
+```
+
+4. Push to GitHub
+
+```bash
+git push origin feature-name
+```
+
+5. Open a Pull Request
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License.
+
+---
+
+## 👨‍💻 Developer
+
+**Ahmad Nabeel**  
+B.Tech – Computer Science & Engineering  
+Global Institute of Engineering & Technology  
+
+GitHub: https://github.com/ahmadnabeel17
+
+---
+
+## ⭐ Support
+
+If you like this project, give it a ⭐ on GitHub!cation/deploying) for more details.
